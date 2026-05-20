@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  stripeSessionId   String      @unique
+  customerEmail     String?
+  customerName      String?
+  shippingAddress   Json?
+  totalAmount       Int
+  currency          String
+  fulfillmentStatus String      @default("PENDING")
+  createdAt         DateTime    @default(now())
+  
+  items             OrderItem[]
+}
+
+model OrderItem {
+  id        String @id @default(uuid())
+  orderId   String
+  name      String
+  price     Int
+  quantity  Int
+  
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
