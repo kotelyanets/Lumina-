@@ -1,9 +1,9 @@
-import { NextResponse } from "next";
+import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
-  apiVersion: "2025-02-24.acacia",
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_placeholder", {
+  apiVersion: "2026-04-22.dahlia",
 });
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
@@ -34,12 +34,12 @@ export async function POST(req: Request) {
 
       const customerEmail = session.customer_details?.email || "";
       const customerName = session.customer_details?.name || "";
-      const shippingAddress = session.shipping_details?.address || {};
+      const shippingAddress = (session as any).shipping_details?.address || {};
       const totalAmount = session.amount_total || 0;
       const currency = session.currency || "usd";
 
       // Use a Prisma transaction to ensure both order and items are created
-      await prisma.$transaction(async (tx) => {
+      await prisma.$transaction(async (tx: any) => {
         const order = await tx.order.create({
           data: {
             stripeSessionId: session.id,

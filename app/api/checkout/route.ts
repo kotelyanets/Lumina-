@@ -1,8 +1,8 @@
-import { NextResponse } from "next";
+import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
-  apiVersion: "2025-02-24.acacia", // Use the latest API version or your desired one
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_placeholder", {
+  apiVersion: "2026-04-22.dahlia", // Use the latest API version matching SDK typings
 });
 
 export async function POST(request: Request) {
