@@ -1,12 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Minus, Plus, Loader2 } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 
 export function CartDrawer() {
   const { isCartOpen, closeCart, items, updateQuantity, removeItem, totalPrice } = useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const displayItems = mounted ? items : [];
+  const displayTotalPrice = mounted ? totalPrice : 0;
 
   const handleCheckout = async () => {
     if (items.length === 0) return;
@@ -69,7 +77,7 @@ export function CartDrawer() {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          {items.length === 0 ? (
+          {displayItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center space-y-4 text-center">
               <p className="text-zinc-500 dark:text-zinc-400">Your cart is empty.</p>
               <button
@@ -81,7 +89,7 @@ export function CartDrawer() {
             </div>
           ) : (
             <ul className="space-y-6">
-              {items.map((item) => (
+              {displayItems.map((item) => (
                 <li key={item.id} className="flex py-2">
                   <div className="flex flex-1 flex-col">
                     <div className="flex justify-between text-base font-medium text-foreground">
@@ -123,11 +131,11 @@ export function CartDrawer() {
         </div>
 
         {/* Footer */}
-        {items.length > 0 && (
+        {displayItems.length > 0 && (
           <div className="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-6 py-6">
             <div className="flex justify-between text-base font-bold text-foreground mb-6">
               <p>Subtotal</p>
-              <p className="tabular-nums">${totalPrice.toFixed(2)}</p>
+              <p className="tabular-nums">${displayTotalPrice.toFixed(2)}</p>
             </div>
             <button
               onClick={handleCheckout}

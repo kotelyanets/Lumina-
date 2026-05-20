@@ -3,9 +3,15 @@
 import { ShoppingCart } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useState, useEffect } from "react";
 
 export function Navbar() {
   const totalItems = useCartStore((state) => state.totalItems);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-zinc-200 dark:border-zinc-800 bg-background/80 backdrop-blur-md">
@@ -23,7 +29,7 @@ export function Navbar() {
           >
             <ShoppingCart className="h-5 w-5 text-foreground" />
             <span className="sr-only">Cart</span>
-            {totalItems > 0 && (
+            {mounted && totalItems > 0 && (
               <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
                 {totalItems}
               </span>
